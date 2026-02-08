@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+
+    <style>
+        body {
+            background: #0f1115;
+            color: #e5e7eb;
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .dashboard-box {
+            background: #161a20;
+            padding: 40px 50px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            width: 420px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 12px 22px;
+            font-size: 15px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #15803d;
+        }
+
+        .links {
+            margin-top: 25px;
+        }
+
+        .links a {
+            display: block;
+            margin-top: 12px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .view-users {
+            color: #60a5fa;
+        }
+
+        .logout {
+            color: #ef4444;
+        }
+
+        .flash {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .flash.success {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .flash.error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.toast div {
+    background: #065f46;
+    color: #ecfdf5;
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-box">
+
+    <h2>👑 Admin Dashboard</h2>
+    <p>No user data is loaded until the ML risk model is retrained.</p>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- RETRAIN BUTTON -->
+    <form method="POST" action="{{ url_for('retrain_ml_model') }}">
+        <button type="submit">🔄 Retrain Risk Model</button>
+    </form>
+
+    <div class="links">
+        <a href="{{ url_for('admin_users') }}" class="view-users">
+            👥 View Users
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            🚪 Logout
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

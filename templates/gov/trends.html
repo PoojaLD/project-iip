@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>District Risk Trends</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .container {
+            margin-left: 240px;
+            padding: 100px 40px;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        select {
+            padding: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>📈 District-wise Risk Trend Analysis</h2>
+
+    <div class="card">
+        <label>Select District:</label><br>
+        <select id="districtSelect"></select>
+
+        <canvas id="trendChart"></canvas>
+    </div>
+</div>
+
+<script>
+let trendData = {};
+let chart = null;
+
+fetch("/gov/trends-data")
+    .then(res => res.json())
+    .then(data => {
+        trendData = data;
+
+        const select = document.getElementById("districtSelect");
+        Object.keys(data).forEach(d => {
+            const opt = document.createElement("option");
+            opt.value = d;
+            opt.textContent = d;
+            select.appendChild(opt);
+        });
+
+        select.onchange = () => renderChart(select.value);
+        renderChart(select.value);
+    });
+
+function renderChart(district) {
+    const labels = trendData[district].map(d => d.month);
+    const values = trendData[district].map(d => d.avg_score);
+
+    const ctx = document.getElementById("trendChart").getContext("2d");
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Average Risk Score",
+                data: values,
+                borderColor: "#0b4f8a",
+                backgroundColor: "rgba(11,79,138,0.1)",
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Risk Score"
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>

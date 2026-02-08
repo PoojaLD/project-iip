@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Inspection Insight</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0d0d0d;
+            color: #ffffff;
+        }
+
+        .header {
+            background: #000000;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #00bfff;
+        }
+
+        .logout {
+            color: #ff4d4d;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 6px;
+            padding: 30px;
+            max-width: 500px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #00bfff;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #00bfff;
+            color: black;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background: #009acd;
+        }
+
+        .role {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Inspection Insight – Admin</h2>
+    <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+</div>
+
+<div class="container">
+
+    {% if user.role == "admin" %}
+    <div class="card">
+        <h3>Admin Control Panel</h3>
+        <p>Welcome, <strong>{{ user.username }}</strong></p>
+        <div class="role">Role: Administrator</div>
+
+        <a href="{{ url_for('admin_users') }}" class="btn">
+            👥 Manage Users
+        </a>
+    </div>
+    {% else %}
+    <div class="card">
+        <h3>Access Restricted</h3>
+        <p>You do not have permission to view this page.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

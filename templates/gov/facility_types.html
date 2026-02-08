@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Facility Type Risk Analysis</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .container {
+            margin-left: 240px;
+            padding: 100px 40px;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🏥 Facility Type Risk Analysis</h2>
+
+    <div class="card">
+        <canvas id="avgRiskChart"></canvas>
+    </div>
+
+    <div class="card">
+        <canvas id="highRiskChart"></canvas>
+    </div>
+</div>
+
+<script>
+fetch("/gov/facility-type-data")
+    .then(res => res.json())
+    .then(data => {
+        const labels = data.map(d => d.facility_type);
+        const avgScores = data.map(d => d.avg_score);
+        const highPercents = data.map(d => d.high_percent);
+
+        // Average Risk Score Chart
+        new Chart(document.getElementById("avgRiskChart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Average Risk Score",
+                    data: avgScores,
+                    backgroundColor: "#0b4f8a"
+                }]
+            },
+            options: {
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "Average Risk Score by Facility Type"
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // High Risk Percentage Chart
+        new Chart(document.getElementById("highRiskChart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "High Risk (%)",
+                    data: highPercents,
+                    backgroundColor: "#dc3545"
+                }]
+            },
+            options: {
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "High Risk Percentage by Facility Type"
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: v => v + "%" }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Next Month Risk Forecast</title>
+    <style>
+        body { font-family: Arial; background:#f4f6f9; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th { background: #0b4f8a; color: white; }
+        .High { color: red; font-weight: bold; }
+        .Medium { color: orange; font-weight: bold; }
+        .Low { color: green; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+<h2>🔮 Predicted Risk for Next Inspection Cycle</h2>
+
+<table>
+    <tr>
+        <th>District</th>
+        <th>Facility Type</th>
+        <th>Predicted Risk</th>
+    </tr>
+
+    {% for p in predictions %}
+    <tr>
+        <td>{{ p.district }}</td>
+        <td>{{ p.facility }}</td>
+        <td class="{{ p.predicted_risk }}">{{ p.predicted_risk }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

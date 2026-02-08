@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>District Risk Heatmap | Inspection Insight</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            margin-left: 240px;
+            padding: 100px 40px 40px;
+        }
+
+        h2 {
+            color: #0b4f8a;
+        }
+
+        #map {
+            height: 600px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .legend {
+            background: white;
+            padding: 10px 14px;
+            font-size: 14px;
+            border-radius: 6px;
+            line-height: 1.6;
+        }
+
+        .legend span {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🗺️ Karnataka District Risk Heatmap</h2>
+    <p>AI-assisted inspection risk visualization for government monitoring.</p>
+    <div id="map"></div>
+</div>
+
+<script>
+/* -----------------------------------
+   1️⃣ MAP INIT
+------------------------------------ */
+const map = L.map("map").setView([15.3173, 75.7139], 7);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+}).addTo(map);
+
+/* -----------------------------------
+   2️⃣ COLOR LOGIC
+------------------------------------ */
+function getColor(risk) {
+    if (risk === "High") return "#dc3545";
+    if (risk === "Medium") return "#ffc107";
+    return "#28a745";
+}
+
+/* -----------------------------------
+   3️⃣ LOAD DATA
+------------------------------------ */
+Promise.all([
+    fetch("/gov/heatmap-data").then(r => r.json()),
+    fetch("/static/geojson/karnataka_districts.geojson").then(r => r.json())
+]).then(([riskData, geojson]) => {
+
+    L.geoJSON(geojson, {
+        style: feature => {
+            const district =
+                feature.properties.DISTRICT ||
+                feature.properties.district ||
+                feature.properties.NAME_2;
+
+            const info = riskData[district] || { risk: "Low", score: 0 };
+
+            return {
+                fillColor: getColor(info.risk),
+                weight: 1,
+                color: "#333",
+                fillOpacity: 0.75
+            };
+        },
+
+        onEachFeature: (feature, layer) => {
+            const district =
+                feature.properties.DISTRICT ||
+                feature.properties.district ||
+                feature.properties.NAME_2;
+
+            const info = riskData[district] || { risk: "Low", score: 0 };
+
+            layer.bindPopup(`
+                <b>District:</b> ${district}<br>
+                <b>Risk Level:</b> ${info.risk}<br>
+                <b>High Risk Ratio:</b> ${info.score}
+            `);
+        }
+    }).addTo(map);
+});
+
+/* -----------------------------------
+   4️⃣ LEGEND
+------------------------------------ */
+const legend = L.control({ position: "bottomright" });
+
+legend.onAdd = function () {
+    const div = L.DomUtil.create("div", "legend");
+    div.innerHTML = `
+        <b>Risk Level</b><br>
+        <span style="background:#dc3545"></span> High<br>
+        <span style="background:#ffc107"></span> Medium<br>
+        <span style="background:#28a745"></span> Low
+    `;
+    return div;
+};
+
+legend.addTo(map);
+</script>
+
+</body>
+</html>

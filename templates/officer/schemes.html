@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Schemes</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f1115;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #161a20;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #1f2937;
+            color: #93c5fd;
+        }
+
+        tr:nth-child(even) {
+            background: #111827;
+        }
+
+        .approved {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .inactive {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-btn {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 14px;
+    background: #374151;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+}
+
+.search-box {
+    width: 320px;
+    padding: 8px 12px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    border: none;
+    background: #1f2937;
+    color: #e5e7eb;
+    font-size: 14px;
+}
+
+.search-box::placeholder {
+    color: #9ca3af;
+}
+
+.search-box:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #2563eb;
+}
+
+
+    </style>
+</head>
+
+<body>
+
+<h2>📋 District Schemes Management</h2>
+<!-- 🔙 Back Button -->
+<a href="{{ url_for('officer_dashboard') }}" class="back-btn">
+    ⬅ Back to Dashboard
+</a>
+<!-- 🔍 SEARCH BOX (PASTE HERE) -->
+<input
+    type="text"
+    id="schemeSearch"
+    placeholder="Search by district or scheme name..."
+    class="search-box"
+>
+
+<form method="POST" action="{{ url_for('update_schemes') }}">
+
+<table>
+    <thead>
+        <tr>
+            <th>Select</th>
+            <th>District</th>
+            <th>Scheme Name</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% if schemes %}
+            {% for scheme in schemes %}
+            <tr>
+                <td>
+                    <input type="checkbox"
+                           name="scheme_ids"
+                           value="{{ scheme.id }}"
+                           {% if scheme.status == 'approved' %}checked{% endif %}>
+                </td>
+                <td>{{ scheme.district }}</td>
+                <td>{{ scheme.scheme_name }}</td>
+                <td class="{{ scheme.status }}">
+                    {{ scheme.status | capitalize }}
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="4">❌ No schemes found</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<br>
+<button type="submit">Update Schemes</button>
+
+</form>
+<script>
+document.getElementById("schemeSearch").addEventListener("input", function () {
+    const query = this.value.toLowerCase();
+    const rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+        const district = row.children[1]?.innerText.toLowerCase() || "";
+        const scheme   = row.children[2]?.innerText.toLowerCase() || "";
+
+        row.style.display =
+            district.includes(query) || scheme.includes(query)
+            ? ""
+            : "none";
+    });
+});
+</script>
+</body>
+</html>

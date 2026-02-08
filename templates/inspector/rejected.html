@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rejected Inspections</title>
+</head>
+
+<body style="background:#0f1115;color:#e5e7eb;padding:30px;font-family:Segoe UI">
+
+<h2>❌ Rejected Inspections & Officer Feedback</h2>
+
+<table border="1" cellpadding="10" style="width:100%;border-collapse:collapse;background:#161a20;">
+<tr>
+    <th>S.No</th>
+    <th>Inspection Type</th>
+    <th>District</th>
+    <th>Date</th>
+    <th>Reason for Rejection</th>
+</tr>
+
+{% for i in inspections %}
+<tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ i.inspection_type }}</td>
+    <td>{{ i.district }}</td>
+    <td>{{ i.inspection_datetime }}</td>
+    <td>{{ i.officer_feedback }}</td>
+</tr>
+{% endfor %}
+
+{% if inspections|length == 0 %}
+<tr>
+    <td colspan="5">No rejected inspections</td>
+</tr>
+{% endif %}
+
+</table>
+
+</body>
+</html>

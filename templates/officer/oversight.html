@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Officer – District Oversight</title>
+
+    <style>
+        body {
+            background: #0f1115;
+            color: #e5e7eb;
+            font-family: "Segoe UI", Arial, sans-serif;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+
+        select {
+            padding: 8px;
+            background: #161a20;
+            color: #e5e7eb;
+            border: 1px solid #2a2f3a;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1;
+            background: #161a20;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.4);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #9ca3af;
+        }
+
+        .card span {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #161a20;
+            margin-top: 30px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #2a2f3a;
+            text-align: center;
+        }
+
+        th {
+            background: #1f2937;
+        }
+
+        .chart-box {
+            background: #161a20;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        /* ✅ FIX: CENTER & CONSTRAIN HYGIENE CHART */
+        .hygiene-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hygiene-container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .back-btn {
+    display: inline-block;
+    margin: 12px 0 20px;
+    padding: 8px 14px;
+    background: #374151;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+}
+
+    </style>
+</head>
+
+<body>
+
+<h2>📊 District Oversight Dashboard</h2>
+<!-- 🔙 Back Button -->
+<a href="{{ url_for('officer_dashboard') }}" class="back-btn">⬅ Back to Dashboard</a>
+<select id="districtSelect">
+    <option value="">-- Select District --</option>
+    {% for d in data %}
+        <option value="{{ d.district }}">{{ d.district }}</option>
+    {% endfor %}
+</select>
+
+<div class="cards">
+    <div class="card">
+        <h3>Total Inspections</h3>
+        <span id="total">0</span>
+    </div>
+    <div class="card">
+        <h3>Approved</h3>
+        <span id="approved">0</span>
+    </div>
+    <div class="card">
+        <h3>Rejected</h3>
+        <span id="rejected">0</span>
+    </div>
+    <div class="card">
+        <h3>Pending</h3>
+        <span id="pending">0</span>
+    </div>
+</div>
+
+<table>
+    <tr>
+        <th>District</th>
+        <th>Total</th>
+        <th>Approved</th>
+        <th>Rejected</th>
+        <th>Pending</th>
+    </tr>
+
+    {% for d in data %}
+    <tr data-district="{{ d.district }}">
+        <td>{{ d.district }}</td>
+        <td>{{ d.total }}</td>
+        <td>{{ d.approved }}</td>
+        <td>{{ d.rejected }}</td>
+        <td>{{ d.pending }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2 style="margin-top:40px;">🧠 District Hygiene Analytics</h2>
+
+<select id="chartType">
+    <option value="bar">Bar Chart</option>
+    <option value="radar">Radar Chart</option>
+    <option value="line">Line Chart</option>
+</select>
+
+<div class="chart-box">
+    <div class="hygiene-wrapper">
+        <div class="hygiene-container">
+            <canvas id="hygieneChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const districtSelect = document.getElementById("districtSelect");
+const chartType = document.getElementById("chartType");
+const rows = document.querySelectorAll("tr[data-district]");
+let chart;
+
+districtSelect.addEventListener("change", updateOverview);
+chartType.addEventListener("change", loadHygieneChart);
+
+function updateOverview() {
+    const selected = districtSelect.value;
+
+    let total = 0, approved = 0, rejected = 0, pending = 0;
+
+    rows.forEach(row => {
+        if (row.dataset.district === selected) {
+            total = row.children[1].innerText;
+            approved = row.children[2].innerText;
+            rejected = row.children[3].innerText;
+            pending = row.children[4].innerText;
+        }
+    });
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("approved").innerText = approved;
+    document.getElementById("rejected").innerText = rejected;
+    document.getElementById("pending").innerText = pending;
+
+    loadHygieneChart();
+}
+
+function loadHygieneChart() {
+    const district = districtSelect.value;
+    if (!district) return;
+
+    fetch(`/officer/district/analytics/${district}`)
+        .then(res => res.json())
+        .then(rows => {
+
+            if (!rows.length) return;
+
+            let sumFood = 0, sumWater = 0, sumStaff = 0, sumClean = 0;
+
+            rows.forEach(r => {
+                sumFood += Number(r.food_hygiene || 0);
+                sumWater += Number(r.water_hygiene || 0);
+                sumStaff += Number(r.staff_hygiene || 0);
+                sumClean += Number(r.place_cleanliness || 0);
+            });
+
+            const count = rows.length;
+
+            const data = [
+                (sumFood / count).toFixed(2),
+                (sumWater / count).toFixed(2),
+                (sumStaff / count).toFixed(2),
+                (sumClean / count).toFixed(2)
+            ];
+
+            const ctx = document.getElementById("hygieneChart").getContext("2d");
+
+            if (chart) chart.destroy();
+
+            chart = new Chart(ctx, {
+                type: chartType.value,
+                data: {
+                    labels: ["Food", "Water", "Staff", "Cleanliness"],
+                    datasets: [{
+                        label: "Average Hygiene Score",
+                        data: data,
+                        backgroundColor: "rgba(96,165,250,0.5)",
+                        borderColor: "#60a5fa",
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: chartType.value === "radar" ? 1 : 2,
+                    scales: chartType.value !== "radar" ? {
+                        y: { beginAtZero: true, max: 100 }
+                    } : {}
+                }
+            });
+        });
+}
+</script>
+
+</body>
+</html>

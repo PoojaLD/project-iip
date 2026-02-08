@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inspector Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f1115;
+            color: #e5e7eb;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 270px;
+            background: #161a20;
+            height: 100vh;
+            padding: 20px;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.6);
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            color: #60a5fa;
+            margin-bottom: 25px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            color: #e5e7eb;
+            text-decoration: none;
+            border-radius: 6px;
+            background: #1f2937;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover {
+            background: #2563eb;
+        }
+
+        .section-title {
+            margin: 20px 0 10px;
+            font-size: 12px;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            float: right;
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 2px 8px;
+            font-size: 11px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .welcome {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .note {
+            color: #9ca3af;
+            font-size: 14px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            max-width: 700px;
+        }
+
+        .flash.success {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .flash.error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .logout {
+            margin-top: 30px;
+            display: block;
+            text-align: center;
+            background: #374151;
+            padding: 10px;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #4b5563;
+        }
+
+        
+    /* existing styles here */
+
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+
+    .toast div {
+        background: #065f46;
+        color: #ecfdf5;
+        padding: 12px 18px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>🧑‍🔬 Inspector Panel</h2>
+
+    <!-- 🔔 NOTIFICATIONS -->
+    <div class="section-title">Notifications</div>
+    <a href="{{ url_for('inspector_rejected_inspections') }}">
+        ❌ Rejected Inspections
+        {% if rejected_count and rejected_count > 0 %}
+            <span class="badge">{{ rejected_count }}</span>
+        {% endif %}
+    </a>
+
+    <div class="section-title">Food & Health</div>
+    <a href="{{ url_for('inspection_form', inspection_slug='restaurant') }}">🍽 Restaurant Inspection</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='phc') }}">🏥 Primary Health Centre</a>
+
+    <div class="section-title">Public Places</div>
+    <a href="{{ url_for('inspection_form', inspection_slug='cinema') }}">🎬 Cinema Hall</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='swimming_pool') }}">🏊 Swimming Pool</a>
+
+    <div class="section-title">Safety & Infrastructure</div>
+    <a href="{{ url_for('inspection_form', inspection_slug='construction') }}">🏗 Construction / Site</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='safety') }}">🛡 Safety Inspection</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='maintenance') }}">🔧 Maintenance Inspection</a>
+
+    <div class="section-title">Regulatory</div>
+    <a href="{{ url_for('inspection_form', inspection_slug='compliance') }}">📜 Compliance Inspection</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='property') }}">🏠 Property Inspection</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='psc') }}">🚢 Port State Control (PSC)</a>
+    <a href="{{ url_for('inspection_form', inspection_slug='legal_metrology') }}">⚖ Legal Metrology</a>
+
+    <a class="logout" href="{{ url_for('logout') }}">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="welcome">
+        Welcome, {{ user.full_name or user.username }}
+    </div>
+
+    <div class="note">
+        Select an inspection type from the sidebar to begin.
+        <br><br>
+        📍 District, City, Address & Evidence are mandatory.
+        <br><br>
+        📝 Officer feedback will be visible after review.
+    </div>
+</div>
+
+</body>
+</html>

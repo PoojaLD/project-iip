@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Officer Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f1115;
+            color: #e5e7eb;
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #161a20;
+            padding: 20px;
+        }
+
+        .sidebar h2 { color: #60a5fa; }
+
+        .sidebar a {
+            display: block;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #1f2937;
+            color: #e5e7eb;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover { background: #2563eb; }
+
+        .submenu {
+            display: none;
+            margin-left: 12px;
+        }
+
+        .submenu a {
+            font-size: 14px;
+            background: #111827;
+        }
+
+        .main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .filter-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .filter-box select {
+            width: 280px;
+            padding: 10px;
+            background: #1f2937;
+            color: #e5e7eb;
+            border: none;
+            border-radius: 6px;
+        }
+
+        .visual-box {
+            display: none;
+            background: #161a20;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        /* ✅ GRID FOR ALL ANALYTICS */
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+            align-items: center;
+        }
+
+        /* ✅ CENTER SINGLE CHART */
+        .charts.single {
+            grid-template-columns: 1fr;
+            justify-items: center;
+        }
+
+        .chart-box {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            height: 380px;
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+            max-height: 300px;
+        }
+
+        .no-data {
+            color: #f87171;
+            font-weight: bold;
+            display: none;
+            margin-bottom: 10px;
+        }
+
+        .approve { background: #16a34a; }
+        .deactivate { background: #dc2626; }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        /* ===== Toast Notifications ===== */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.toast div {
+    background: #065f46;   /* green success */
+    color: #ecfdf5;
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+.logout-btn {
+    margin-top: 25px;
+    display: block;
+    text-align: center;
+    background: #374151;
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.logout-btn:hover {
+    background: #dc2626;
+}
+
+
+    </style>
+</head>
+
+<body>
+
+    {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="toast">
+      {% for message in messages %}
+        <div>{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+
+<div class="sidebar">
+    <h2>🧑‍⚖ Officer Panel</h2>
+
+    <a href="/officer/dashboard">📊 Dashboard</a>
+    <a href="/officer/review">📝 Review</a>
+    <a href="/officer/oversight">📈 Oversight</a>
+    <a href="/officer/feedback">💬 Feedback</a>
+
+    <a onclick="toggleMenu()">📋 Schemes ▾</a>
+    <div class="submenu" id="schemeMenu">
+        <a href="/officer/schemes">Manage Schemes</a>
+    </div>
+
+    <!-- ✅ LOGOUT BUTTON (PASTE HERE) -->
+    <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Logout</a>
+</div>
+
+<div class="main">
+    <h2>District Inspection Analytics</h2>
+
+    <div class="filter-box">
+        <select id="districtSelect">
+            <option value="">Select District</option>
+        </select>
+
+        <select id="analyticsStyle">
+            <option value="all">All Analytics</option>
+            <option value="trend">Score Trend</option>
+            <option value="status">Inspection Status</option>
+            <option value="risk">Risk Distribution</option>
+        </select>
+    </div>
+
+    <div class="visual-box" id="visualBox">
+        <div class="no-data" id="noDataMsg">
+            ❌ No inspection data available
+        </div>
+
+        <div class="charts" id="chartsContainer">
+            <div class="chart-box" id="trendBox">
+                <canvas id="trendChart"></canvas>
+            </div>
+
+            <div class="chart-box" id="statusBox">
+                <canvas id="statusChart"></canvas>
+            </div>
+
+            <div class="chart-box" id="riskBox">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+
+        <br>
+
+        <button class="approve" onclick="updateSchemeByDistrict('approved')">
+            Approve Scheme (District)
+        </button>
+
+        <button class="deactivate" onclick="updateSchemeByDistrict('inactive')">
+            Deactivate Scheme (District)
+        </button>
+    </div>
+</div>
+
+<script>
+function toggleMenu() {
+    const menu = document.getElementById("schemeMenu");
+    menu.style.display = (menu.style.display === "block") ? "none" : "block";
+}
+
+let trendChart, statusChart, riskChart;
+
+const trendCanvas  = document.getElementById("trendChart");
+const statusCanvas = document.getElementById("statusChart");
+const riskCanvas   = document.getElementById("riskChart");
+
+const trendBox  = document.getElementById("trendBox");
+const statusBox = document.getElementById("statusBox");
+const riskBox   = document.getElementById("riskBox");
+
+const chartsContainer = document.getElementById("chartsContainer");
+
+fetch("/api/districts/karnataka")
+    .then(res => res.json())
+    .then(districts => {
+        const select = document.getElementById("districtSelect");
+        districts.forEach(d => {
+            select.innerHTML += `<option value="${d}">${d}</option>`;
+        });
+    });
+
+document.getElementById("districtSelect").addEventListener("change", loadAnalytics);
+document.getElementById("analyticsStyle").addEventListener("change", applyAnalyticsStyle);
+
+function loadAnalytics() {
+    const district = document.getElementById("districtSelect").value;
+    if (!district) return;
+
+    fetch(`/officer/district/analytics/${encodeURIComponent(district)}`)
+        .then(res => res.json())
+        .then(data => {
+            destroyCharts();
+            document.getElementById("visualBox").style.display = "block";
+
+            if (!data || data.length === 0) {
+                document.getElementById("noDataMsg").style.display = "block";
+                return;
+            }
+
+            document.getElementById("noDataMsg").style.display = "none";
+            renderCharts(data);
+            applyAnalyticsStyle();
+        });
+}
+
+function applyAnalyticsStyle() {
+    const style = document.getElementById("analyticsStyle").value;
+
+    chartsContainer.classList.remove("single");
+
+    trendBox.style.display = "none";
+    statusBox.style.display = "none";
+    riskBox.style.display = "none";
+
+    if (style === "all") {
+        trendBox.style.display = "flex";
+        statusBox.style.display = "flex";
+        riskBox.style.display = "flex";
+    } else {
+        chartsContainer.classList.add("single");
+
+        if (style === "trend") trendBox.style.display = "flex";
+        if (style === "status") statusBox.style.display = "flex";
+        if (style === "risk") riskBox.style.display = "flex";
+    }
+}
+
+function destroyCharts() {
+    trendChart && trendChart.destroy();
+    statusChart && statusChart.destroy();
+    riskChart && riskChart.destroy();
+}
+
+function renderCharts(data) {
+    const labels = data.map(d =>
+        new Date(d.inspection_datetime).toLocaleDateString()
+    );
+
+    const scores = data.map(d =>
+        (Number(d.food_hygiene||0) +
+         Number(d.water_hygiene||0) +
+         Number(d.staff_hygiene||0) +
+         Number(d.place_cleanliness||0)) / 4
+    );
+
+    trendChart = new Chart(trendCanvas, {
+        type: "line",
+        data: {
+            labels,
+            datasets: [{
+                label: "Inspection Score Trend",
+                data: scores,
+                borderColor: "#60a5fa",
+                tension: 0.4
+            }]
+        }
+    });
+
+    statusChart = new Chart(statusCanvas, {
+        type: "bar",
+        data: {
+            labels: ["Approved","Rejected","Pending"],
+            datasets: [{
+                data: [
+                    data.filter(d=>d.status==="approved").length,
+                    data.filter(d=>d.status==="rejected").length,
+                    data.filter(d=>d.status==="pending").length
+                ],
+                backgroundColor:["#16a34a","#dc2626","#facc15"]
+            }]
+        }
+    });
+
+    let low=0, mid=0, high=0;
+    scores.forEach(s => s >= 70 ? low++ : s >= 40 ? mid++ : high++);
+
+    riskChart = new Chart(riskCanvas, {
+        type: "pie",
+        data: {
+            labels:["Low","Medium","High"],
+            datasets:[{
+                data:[low,mid,high],
+                backgroundColor:["#22c55e","#facc15","#ef4444"]
+            }]
+        },
+        options: {
+            maintainAspectRatio: true,
+            aspectRatio: 1
+        }
+    });
+}
+
+function updateSchemeByDistrict(action) {
+    const district = document.getElementById("districtSelect").value;
+
+    if (!district) {
+        alert("Please select a district first");
+        return;
+    }
+
+    fetch("/officer/schemes/update-district", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ district, action })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message))
+    .catch(() => alert("Error updating scheme"));
+}
+</script>
+
+</body>
+</html>

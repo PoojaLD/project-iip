@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – User Management</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f1115;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .logout {
+            background: #374151;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .logout:hover { background: #4b5563; }
+
+        .search-box input {
+            padding: 8px;
+            border-radius: 4px;
+            border: none;
+            width: 220px;
+        }
+
+        .search-box button {
+            padding: 8px 12px;
+            margin-left: 5px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #161a20;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #2a2f3a;
+            text-align: center;
+        }
+
+        th {
+            background: #1f2937;
+            color: #ffffff;
+        }
+
+        tr:hover { background: #1c2230; }
+
+        .approved { color: #22c55e; font-weight: bold; }
+        .pending  { color: #f59e0b; font-weight: bold; }
+        .inactive { color: #ef4444; font-weight: bold; }
+
+        .btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+            margin: 2px;
+        }
+
+        .approve { background: #16a34a; color: white; }
+        .deactivate { background: #7f1d1d; color: white; }
+        .delete { background: #991b1b; color: white; }
+
+        .doc-link {
+            color: #60a5fa;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .doc-link:hover { text-decoration: underline; }
+
+        .empty {
+            text-align: center;
+            color: #9ca3af;
+            padding: 20px;
+        }
+
+        .ml-panel {
+            margin-top: 40px;
+            padding: 20px;
+            background: #161a20;
+            border-radius: 10px;
+        }
+
+        .ml-panel h3 { color: #60a5fa; }
+
+        .ml-panel button {
+            padding: 10px 16px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .ml-status { margin-top: 10px; color: #9ca3af; }
+    </style>
+</head>
+
+<body>
+
+<h2>👥 Admin – User Management</h2>
+
+<div class="top-bar">
+    <form method="GET" class="search-box">
+        <input type="text"
+               name="search"
+               placeholder="Search user"
+               value="{{ request.args.get('search','') }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <a class="logout" href="{{ url_for('logout') }}">🚪 Logout</a>
+</div>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Work Address</th>
+        <th>Gov Proof</th>
+        <th>Actions</th>
+    </tr>
+
+    {% if users|length == 0 %}
+    <tr>
+        <td colspan="9" class="empty">No registered users found</td>
+    </tr>
+    {% endif %}
+
+    {% for u in users %}
+    <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.full_name or '-' }}</td>
+        <td>{{ u.email or '-' }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.role|capitalize }}</td>
+
+        <td class="
+            {% if u.is_active == 0 %}inactive
+            {% elif u.status == 'approved' %}approved
+            {% else %}pending
+            {% endif %}">
+            {% if u.is_active == 0 %}
+                Deactivated
+            {% else %}
+                {{ u.status|capitalize }}
+            {% endif %}
+        </td>
+
+        <td>{{ u.work_address or '-' }}</td>
+
+        <td>
+    {% if u.gov_proof %}
+        <a class="doc-link"
+           href="{{ url_for('static', filename='uploads/' ~ u.gov_proof) }}"
+           target="_blank">View</a>
+        |
+        <a class="doc-link"
+           href="{{ url_for('static', filename='uploads/' ~ u.gov_proof) }}"
+           download>Download</a>
+    {% else %}
+        —
+    {% endif %}
+</td>
+
+
+        <td>
+            {% if u.status == 'pending' and u.is_active == 1 %}
+                <form method="POST" action="{{ url_for('approve_user', user_id=u.id) }}" style="display:inline;">
+                    <button class="btn approve">Approve</button>
+                </form>
+                <form method="POST" action="{{ url_for('deactivate_user', user_id=u.id) }}" style="display:inline;">
+                    <button class="btn deactivate">Deactivate</button>
+                </form>
+            {% endif %}
+
+            {% if u.status == 'approved' and u.is_active == 1 %}
+                <form method="POST" action="{{ url_for('deactivate_user', user_id=u.id) }}" style="display:inline;">
+                    <button class="btn deactivate">Deactivate</button>
+                </form>
+            {% endif %}
+
+            {% if u.is_active == 0 and session.user.id != u.id %}
+                <form method="POST"
+                      action="{{ url_for('delete_user', user_id=u.id) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Delete this user permanently?');">
+                    <button class="btn delete">Delete</button>
+                </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<div class="ml-panel">
+    <h3>🤖 Machine Learning Control</h3>
+    <p>Retrain the <b>Risk Prediction Model</b> using latest inspection data.</p>
+
+    <button onclick="retrainML()">🔄 Retrain Risk Model</button>
+    <div id="mlStatus" class="ml-status"></div>
+</div>
+
+<script>
+function retrainML() {
+    if (!confirm("Retrain ML model using latest inspection data?")) return;
+
+    const status = document.getElementById("mlStatus");
+    status.innerText = "⏳ Training in progress...";
+
+    fetch("/admin/retrain-ml", { method: "POST" })
+        .then(res => {
+            status.innerText = res.ok
+                ? "✅ Risk model retrained successfully"
+                : "❌ ML retraining failed";
+        })
+        .catch(() => status.innerText = "❌ ML retraining failed");
+}
+</script>
+
+</body>
+</html>

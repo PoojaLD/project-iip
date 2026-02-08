@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Officer – Review Inspections</title>
+
+    <style>
+        body {
+            background: #0f1115;
+            color: #e5e7eb;
+            font-family: "Segoe UI", Arial, sans-serif;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #161a20;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #2a2f3a;
+            text-align: center;
+            vertical-align: top;
+        }
+
+        th {
+            background: #1f2937;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .pending { background: #92400e; }
+        .approved { background: #166534; }
+
+        .btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            margin-bottom: 6px;
+            width: 90px;
+        }
+
+        .approve { background: #16a34a; color: white; }
+        .reject  { background: #7f1d1d; color: white; }
+        .delete  { background: #374151; color: white; }
+
+        .doc-link {
+            color: #60a5fa;
+            display: block;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .download-link {
+            color: #22c55e;
+            display: block;
+            text-decoration: none;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .back-btn {
+    display: inline-block;
+    margin: 10px 0 20px;
+    padding: 8px 14px;
+    background: #374151;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+}
+
+    </style>
+</head>
+
+<body>
+
+<h2>📝 Pending Inspection Reviews</h2>
+<!-- 🔙 Back Button -->
+<a href="{{ url_for('officer_dashboard') }}" class="back-btn">
+    ⬅ Back to Dashboard
+</a>
+
+<table>
+    <tr>
+        <th>S.No</th>
+        <th>Type</th>
+        <th>Inspector</th>
+        <th>District</th>
+        <th>Date</th>
+        <th>Scores</th>
+        <th>Status</th>
+        <th>Documents</th>
+        <th>Actions</th>
+    </tr>
+
+    {% if inspections|length == 0 %}
+    <tr>
+        <td colspan="9">No inspections available</td>
+    </tr>
+    {% endif %}
+
+    {% for i in inspections %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ i.inspection_type }}</td>
+        <td>{{ i.inspector_name }}</td>
+        <td>{{ i.district }}</td>
+        <td>{{ i.inspection_datetime }}</td>
+
+        <td>
+            Food: {{ i.food_hygiene or 'NA' }} |
+            Water: {{ i.water_hygiene or 'NA' }} |
+            Staff: {{ i.staff_hygiene or 'NA' }} |
+            Clean: {{ i.place_cleanliness or 'NA' }}
+        </td>
+
+        <td>
+            {% if i.status == 'pending' %}
+                <span class="badge pending">Pending</span>
+            {% elif i.status == 'approved' %}
+                <span class="badge approved">Approved</span>
+            {% endif %}
+        </td>
+
+        <td>
+            {% if i.documents %}
+                {% for doc in i.documents.split(',') %}
+                    <a class="doc-link"
+                       href="{{ url_for('static', filename='uploads/' ~ doc) }}"
+                       target="_blank">View</a>
+                    <a class="download-link"
+                       href="{{ url_for('static', filename='uploads/' ~ doc) }}"
+                       download>Download</a>
+                {% endfor %}
+            {% else %}
+                —
+            {% endif %}
+        </td>
+
+        <td>
+            {% if i.status == 'pending' %}
+                <form method="POST"
+                      action="{{ url_for('officer_approve_inspection', inspection_id=i.id) }}">
+                    <button class="btn approve" type="submit">Approve</button>
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('save_officer_feedback', inspection_id=i.id) }}">
+                    <input type="hidden" name="officer_feedback" value="">
+                    <button class="btn reject" type="submit">Reject</button>
+                </form>
+
+            {% elif i.status == 'approved' %}
+                <form method="POST"
+                      action="{{ url_for('save_officer_feedback', inspection_id=i.id) }}">
+                    <input type="hidden" name="officer_feedback" value="">
+                    <button class="btn reject" type="submit">Reject</button>
+                </form>
+            {% endif %}
+
+            <!-- 🗑 DELETE -->
+            <form method="POST"
+                  action="{{ url_for('officer_delete_inspection', inspection_id=i.id) }}"
+                  onsubmit="return confirm('Are you sure you want to delete this inspection?');">
+                <button class="btn delete" type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

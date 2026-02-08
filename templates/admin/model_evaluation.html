@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ML Model Evaluation</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            max-width: 750px;
+        }
+
+        h2 {
+            color: #0b4f8a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #0b4f8a;
+            color: white;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>📊 ML Model Evaluation</h2>
+
+<div class="card">
+{% if metrics and metrics.accuracy is defined %}
+    <table>
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>Accuracy</td><td>{{ "%.2f"|format(metrics.accuracy) }}</td></tr>
+        <tr><td>Precision</td><td>{{ "%.2f"|format(metrics.precision) }}</td></tr>
+        <tr><td>Recall</td><td>{{ "%.2f"|format(metrics.recall) }}</td></tr>
+        <tr><td>F1 Score</td><td>{{ "%.2f"|format(metrics.f1) }}</td></tr>
+    </table>
+{% else %}
+    <p class="error">
+        ML evaluation data not available.<br>
+        Please train the model first.
+    </p>
+{% endif %}
+</div>
+
+{% if metrics.confusion_matrix is defined and metrics.labels is defined %}
+<div class="card">
+    <h3>Confusion Matrix</h3>
+    <canvas id="cmChart"></canvas>
+</div>
+
+<!-- SAFE JSON TRANSFER -->
+<script id="cm-data" type="application/json">
+{{ metrics.confusion_matrix | tojson }}
+</script>
+
+<script id="label-data" type="application/json">
+{{ metrics.labels | tojson }}
+</script>
+
+<script>
+const cm = JSON.parse(document.getElementById("cm-data").textContent || "[]");
+const labels = JSON.parse(document.getElementById("label-data").textContent || []);
+
+if (cm.length && labels.length) {
+    new Chart(document.getElementById("cmChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: cm.map((row, i) => ({
+                label: labels[i],
+                data: row
+            }))
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+</script>
+{% endif %}
+
+<br>
+<a href="{{ url_for('dashboard') }}">⬅ Back to Dashboard</a>
+
+</body>
+</html>

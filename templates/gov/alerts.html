@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Government Alerts</title>
+    <style>
+        body { font-family: Arial; background:#f4f6f9; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+        th {
+            background: #dc3545;
+            color: white;
+        }
+        .High { color: red; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<h2>🚨 High Risk Inspection Alerts</h2>
+
+<table>
+    <tr>
+        <th>District</th>
+        <th>Risk</th>
+        <th>Message</th>
+        <th>Date</th>
+    </tr>
+
+    {% for a in alerts %}
+    <tr>
+        <td>{{ a.district }}</td>
+        <td class="{{ a.risk_level }}">{{ a.risk_level }}</td>
+        <td>{{ a.message }}</td>
+        <td>{{ a.created_at }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

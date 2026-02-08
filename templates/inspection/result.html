@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inspection Result | Inspection Insight Portal</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .container {
+            margin-left: 240px;
+            padding: 110px 40px;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #0b4f8a;
+            margin-top: 0;
+        }
+
+        .risk-box {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .Low { background: #28a745; }
+        .Medium { background: #ffc107; color: #333; }
+        .High { background: #dc3545; }
+
+        .note {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .gov-note {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 18px;
+            background: #0b4f8a;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #083b67;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- RESULT SUMMARY -->
+    <div class="card">
+        <h2>AI-Assisted Inspection Risk Assessment</h2>
+
+        <div class="risk-box">
+            <div class="score-circle {{ risk }}">
+                {{ score }}
+            </div>
+
+            <div>
+                <p><b>Risk Category:</b> {{ risk }} Risk</p>
+                <p>
+                    {% if risk == "High" %}
+                        ⚠ Immediate corrective action is required.
+                    {% elif risk == "Medium" %}
+                        ⚠ Corrective improvements are recommended.
+                    {% else %}
+                        ✅ Facility complies with health & safety standards.
+                    {% endif %}
+                </p>
+
+                <!-- PDF DOWNLOAD -->
+                {% if request.args.get("pdf") %}
+                    <a href="/{{ request.args.get('pdf') }}"
+                       target="_blank"
+                       class="btn">
+                        📄 Download Official Inspection Report (PDF)
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPLAINABLE AI -->
+    {% if ml_enabled and contributions %}
+    <div class="card">
+        <h2>Explainable AI – Feature Importance</h2>
+        <p class="note">
+            This visualization explains how each inspection parameter
+            influenced the AI-based risk classification.
+        </p>
+
+        <canvas id="featureChart" height="120"></canvas>
+    </div>
+    {% endif %}
+
+    <!-- GOVERNMENT INTERPRETATION -->
+    <div class="card">
+        <h2>Official Interpretation</h2>
+        <p class="gov-note">
+            As per the AI-assisted inspection framework adopted by the
+            Department of Health & Family Welfare, Government of Karnataka,
+            the inspected facility has been categorized under
+            <b>{{ risk }} Risk</b>.
+            <br><br>
+            The assessment is derived using sanitation standards,
+            drinking water safety, waste management practices,
+            pest control observations, and staff hygiene compliance
+            recorded during the inspection.
+        </p>
+    </div>
+
+</div>
+
+<!-- SAFE DATA TRANSFER FOR CHART -->
+{% if ml_enabled and contributions %}
+<script id="ml-data" type="application/json">
+{{ contributions | tojson }}
+</script>
+
+<script>
+    const rawData = JSON.parse(
+        document.getElementById("ml-data").textContent
+    );
+
+    const labels = Object.keys(rawData);
+    const values = Object.values(rawData);
+
+    const ctx = document.getElementById("featureChart").getContext("2d");
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Feature Importance Weight",
+                data: values,
+                backgroundColor: "#0b4f8a"
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Relative Importance"
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

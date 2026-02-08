@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit User</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            padding: 40px;
+        }
+        .card {
+            max-width: 420px;
+            background: white;
+            padding: 25px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 12px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+        }
+        .btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        .error {
+            background: #ffe1e1;
+            color: #b30000;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .back {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>✏ Edit User</h2>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        <label>Username</label>
+        <input type="text" name="username" value="{{ user.username }}" required>
+
+        <label>Role</label>
+        <select name="role">
+            <option value="admin" {% if user.role == "admin" %}selected{% endif %}>Admin</option>
+            <option value="officer" {% if user.role == "officer" %}selected{% endif %}>Health Officer</option>
+            <option value="inspector" {% if user.role == "inspector" %}selected{% endif %}>Field Inspector</option>
+            <option value="gov" {% if user.role == "gov" %}selected{% endif %}>Government</option>
+        </select>
+
+        <button class="btn" type="submit">Update User</button>
+    </form>
+
+    <a class="back" href="{{ url_for('admin_users') }}">⬅ Back</a>
+</div>
+
+</body>
+</html>

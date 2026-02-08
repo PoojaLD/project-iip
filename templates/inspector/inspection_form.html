@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ inspection_type }}</title>
+
+    <style>
+        body {
+            background: #0f1115;
+            color: #e5e7eb;
+            font-family: "Segoe UI", Arial, sans-serif;
+
+            /* ✅ CENTER EVERYTHING */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+            margin: 0;
+        }
+
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background: #161a20;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 700px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+        }
+
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            background: #0f1115;
+            color: #e5e7eb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input[type="file"] {
+            background: none;
+        }
+
+        input[readonly] {
+            background: #1f2937;
+            color: #9ca3af;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            border: none;
+            background: #22c55e;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        .back-btn {
+    display: inline-block;
+    margin-bottom: 15px;
+    padding: 8px 14px;
+    background: #374151;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 760px;
+}
+
+
+    </style>
+</head>
+
+<body>
+<div class="form-wrapper">
+    <a href="javascript:history.back()" class="back-btn">⬅ Back</a>
+
+<h2>📝 {{ inspection_type }}</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <!-- Inspector -->
+    <label>Inspector Name</label>
+    <input type="text"
+           value="{{ user.full_name or user.username }}"
+           readonly>
+
+    <!-- Inspection Date & Time (AUTO) -->
+    <label>Inspection Date & Time</label>
+    <input type="text"
+           value="{{ current_datetime }}"
+           readonly>
+
+    <!-- District -->
+    <label>District</label>
+    <select id="district"
+            name="district"
+            required>
+        <option value="">Loading districts...</option>
+    </select>
+
+    <!-- City -->
+    <label>City</label>
+    <input type="text"
+           name="city"
+           placeholder="Enter city"
+           required>
+
+    <!-- Address -->
+    <label>Inspection Address</label>
+    <textarea name="address"
+              placeholder="Enter full inspection address"
+              required></textarea>
+
+    <!-- Hygiene Scores -->
+    <label>Food Hygiene Score (0–100)</label>
+    <input type="number"
+           name="food_hygiene"
+           min="0" max="100"
+           placeholder="e.g. 85"
+           required>
+
+    <label>Water Hygiene Score (0–100)</label>
+    <input type="number"
+           name="water_hygiene"
+           min="0" max="100"
+           placeholder="e.g. 90"
+           required>
+
+    <label>Staff Hygiene Score (0–100)</label>
+    <input type="number"
+           name="staff_hygiene"
+           min="0" max="100"
+           placeholder="e.g. 80"
+           required>
+
+    <label>Place Cleanliness Score (0–100)</label>
+    <input type="number"
+           name="place_cleanliness"
+           min="0" max="100"
+           placeholder="e.g. 88"
+           required>
+
+    <!-- Evidence Upload -->
+    <label>Upload Photos / PDF Evidence</label>
+    <input type="file"
+           name="documents"
+           multiple
+           accept=".pdf,.jpg,.jpeg,.png">
+
+    <div class="note">
+        You may upload multiple images or PDF files
+    </div>
+
+    <button type="submit">✅ Submit Inspection</button>
+
+</form>
+
+<!-- District Loader -->
+<script>
+fetch("/api/districts/karnataka")
+  .then(res => res.json())
+  .then(data => {
+      const select = document.getElementById("district");
+      select.innerHTML = '<option value="">Select District</option>';
+      data.forEach(district => {
+          const opt = document.createElement("option");
+          opt.value = district;
+          opt.textContent = district;
+          select.appendChild(opt);
+      });
+  })
+  .catch(() => {
+      document.getElementById("district").innerHTML =
+          '<option value="">Failed to load districts</option>';
+  });
+</script>
+</div>
+</body>
+</html>

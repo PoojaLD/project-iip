@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inspection Detail</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0f1115;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: #161a20;
+            padding: 22px;
+            border-radius: 10px;
+            max-width: 900px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.6);
+        }
+
+        .row {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .label {
+            width: 220px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .value {
+            flex: 1;
+        }
+
+        .documents a {
+            display: block;
+            margin: 4px 0;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .documents a:hover {
+            text-decoration: underline;
+        }
+
+        .actions {
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+            display: inline-block;
+        }
+
+        .approve { background: #16a34a; }
+        .reject { background: #dc2626; }
+        .back { background: #374151; }
+
+        textarea {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            background: #1f2937;
+            color: white;
+            resize: vertical;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🧾 Inspection Detail</h2>
+
+<div class="card">
+
+    <div class="row">
+        <div class="label">Inspection Type</div>
+        <div class="value">{{ inspection.inspection_type }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Inspector Name</div>
+        <div class="value">{{ inspection.inspector_name }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">District</div>
+        <div class="value">{{ inspection.district }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">City</div>
+        <div class="value">{{ inspection.city }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Address</div>
+        <div class="value">{{ inspection.address }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Inspection Date</div>
+        <div class="value">{{ inspection.inspection_datetime }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Food Hygiene</div>
+        <div class="value">{{ inspection.food_hygiene or "N/A" }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Water Hygiene</div>
+        <div class="value">{{ inspection.water_hygiene or "N/A" }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Staff Hygiene</div>
+        <div class="value">{{ inspection.staff_hygiene or "N/A" }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Cleanliness</div>
+        <div class="value">{{ inspection.place_cleanliness or "N/A" }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">Documents</div>
+        <div class="value documents">
+            {% if inspection.documents %}
+                {% for doc in inspection.documents.split(',') %}
+                    <a href="{{ url_for('static', filename='uploads/' + doc) }}" target="_blank">
+                        📎 {{ doc }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                No documents uploaded
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ================= ACTIONS ================= -->
+    <div class="actions">
+
+        {% if inspection.status in ['pending', 'rejected'] %}
+
+            {% if inspection.status == 'pending' %}
+                <!-- APPROVE -->
+                <a class="btn approve"
+                   href="{{ url_for('approve_inspection', inspection_id=inspection.id) }}">
+                    ✅ Approve
+                </a>
+            {% endif %}
+
+            <!-- ❌ REJECT / UPDATE FEEDBACK -->
+            <form method="post"
+                  action="{{ url_for('save_officer_feedback', inspection_id=inspection.id) }}"
+                  style="margin-top:12px;">
+
+                <textarea name="feedback"
+                          placeholder="Reason for rejection"
+                          required>{{ inspection.officer_feedback or '' }}</textarea>
+
+                <br><br>
+                <button type="submit" class="btn reject">
+                    {% if inspection.status == 'rejected' %}
+                        🔄 Update Feedback
+                    {% else %}
+                        ❌ Reject
+                    {% endif %}
+                </button>
+            </form>
+
+        {% else %}
+            <p>
+                <strong>Status:</strong>
+                {{ inspection.status|capitalize }}
+            </p>
+
+            {% if inspection.officer_feedback %}
+                <p>
+                    <strong>Officer Feedback:</strong><br>
+                    {{ inspection.officer_feedback }}
+                </p>
+            {% endif %}
+        {% endif %}
+
+        <br><br>
+        <a class="btn back" href="{{ url_for('officer_inspections') }}">⬅ Back</a>
+    </div>
+
+</div>
+
+</body>
+</html>

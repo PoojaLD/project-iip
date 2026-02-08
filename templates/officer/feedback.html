@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Officer – Feedback Control</title>
+
+    <style>
+        body {
+            background: #0f1115;
+            color: #e5e7eb;
+            font-family: "Segoe UI", Arial, sans-serif;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #161a20;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #2a2f3a;
+            text-align: center;
+            vertical-align: top;
+        }
+
+        th {
+            background: #1f2937;
+        }
+
+        .empty {
+            color: #9ca3af;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #7f1d1d;
+            color: #fff;
+        }
+
+        /* 🔽 SMALLER TEXTAREA */
+        textarea {
+            width: 100%;
+            background: #0f1115;
+            color: #e5e7eb;
+            border: 1px solid #2a2f3a;
+            border-radius: 6px;
+            padding: 6px;
+            font-size: 12px;
+            resize: vertical;
+            min-height: 45px;
+            max-height: 70px;
+        }
+
+        .btn {
+            margin-top: 6px;
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+        .back-btn {
+    display: inline-block;
+    margin-bottom: 15px;
+    padding: 8px 14px;
+    background: #374151;
+    color: #e5e7eb;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+}
+
+    </style>
+</head>
+
+<body>
+
+<h2>📝 Rejected Inspections – Feedback Log</h2>
+
+<!-- 🔙 Back Button -->
+<a href="{{ url_for('officer_dashboard') }}" class="back-btn">⬅ Back to Dashboard</a>
+<table>
+    <tr>
+        <th>S.No</th>
+        <th>Inspection Type</th>
+        <th>District</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Reason for Rejection</th>
+        <th>Action</th>
+    </tr>
+
+    {% if inspections|length == 0 %}
+    <tr>
+        <td colspan="7" class="empty">
+            No rejected inspections found
+        </td>
+    </tr>
+    {% endif %}
+
+    {% for i in inspections %}
+    <tr>
+        <!-- ✅ SERIAL NUMBER -->
+        <td>{{ loop.index }}</td>
+
+        <td>{{ i.inspection_type }}</td>
+        <td>{{ i.district }}</td>
+        <td>{{ i.inspection_datetime }}</td>
+        <td><span class="badge">Rejected</span></td>
+
+        <!-- ✏️ EDITABLE FEEDBACK -->
+        <td>
+            <form method="POST"
+                  action="{{ url_for('update_officer_feedback', inspection_id=i.id) }}">
+                <textarea name="officer_feedback" required>{{ i.officer_feedback or '' }}</textarea>
+        </td>
+
+        <!-- ✅ UPDATE BUTTON -->
+        <td>
+                <button type="submit" class="btn">
+                    Update
+                </button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+/* =========================
+   GLOBAL STYLES
+========================= */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: #f4f6f9;
+    color: #333;
+}
+
+/* =========================
+   LOGIN PAGE
+========================= */
+.login-body {
+    background: linear-gradient(135deg, #0b4f8a, #003f73);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-box {
+    width: 360px;
+    background: #ffffff;
+    padding: 35px 30px;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.login-box h2 {
+    margin-bottom: 10px;
+    color: #0b4f8a;
+}
+
+.login-box p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.login-box input:focus {
+    border-color: #0b4f8a;
+    outline: none;
+}
+
+.login-box button {
+    background: #0b4f8a;
+    color: white;
+    padding: 12px;
+    border: none;
+    width: 100%;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.login-box button:hover {
+    background: #083b66;
+}
+
+/* =========================
+   ERROR MESSAGE
+========================= */
+.error {
+    background: #ffe5e5;
+    color: #b30000;
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+/* =========================
+   SUCCESS MESSAGE
+========================= */
+.success {
+    background: #e6f4ea;
+    color: #1e7e34;
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+/* =========================
+   DASHBOARD FORM ELEMENTS
+   (SAFE FOR MULTI-SELECT)
+========================= */
+select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    background: #ffffff;
+    color: #333;
+}
+
+/* MULTI-SELECT SAFE */
+select[multiple] {
+    height: auto;
+    min-height: 120px;
+    overflow-y: auto;
+}
+
+select:focus {
+    outline: none;
+    border-color: #0b4f8a;
+}
+
+/* =====================================================
+   ✅ CRITICAL FIX: CHART VISIBILITY (DO NOT REMOVE)
+   FIXES: blank, half-rendered, oversized charts
+===================================================== */
+canvas {
+    display: block;
+    width: 100% !important;
+    height: 320px !important;    /* 🔥 REQUIRED FOR CHART.JS */
+    max-height: 320px;
+}
+
+/* =====================================================
+   ✅ PREVENT CHART OVERFLOW / CUTTING
+===================================================== */
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    overflow: hidden;
+}
+
+/* Chart container styling (dark dashboards safe) */
+.charts canvas {
+    background: #0f1115;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+/* =====================================================
+   DASHBOARD VISUAL CONTAINERS
+===================================================== */
+.visual-box {
+    background: #161a20;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* OPTIONAL: Improve text contrast on dark dashboards */
+.visual-box h3,
+.visual-box label {
+    color: #60a5fa;
+}
+
+/* =====================================================
+   ✅ ADDITION ONLY: SIDEBAR DROPDOWN (SCHEMES)
+   SAFE APPEND — DOES NOT AFFECT EXISTING STYLES
+===================================================== */
+
+.sidebar .submenu {
+    display: none;
+    margin-left: 12px;
+}
+
+.sidebar .submenu a {
+    background: #111827;
+    font-size: 14px;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.sidebar .submenu a:hover {
+    background: #2563eb;
+}

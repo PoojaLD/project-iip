@@ -1,0 +1,11 @@
+<h2>📋 Select Inspection Type</h2>
+
+<ul>
+    {% for i in inspections %}
+        <li>
+            <a href="{{ url_for('inspection_form', inspection_type=i) }}">
+                {{ i }}
+            </a>
+        </li>
+    {% endfor %}
+</ul>

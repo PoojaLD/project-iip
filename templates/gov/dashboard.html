@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Government Analytics Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    background: #0f1115;
+    color: #e5e7eb;
+    font-family: "Segoe UI", Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+}
+
+
+/* ===== Government Sidebar – District Style Upgrade ===== */
+
+.gov-sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #161a20, #111827);
+    padding: 20px;
+    overflow-y: auto;
+    border-right: 1px solid #1f2937;
+}
+
+.gov-sidebar h3 {
+    color: #93c5fd;
+    margin-bottom: 18px;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+}
+
+.gov-sidebar div {
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    background: #1f2937;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+}
+
+.gov-sidebar div::before {
+    content: "⬤";
+    font-size: 8px;
+    color: #6b7280;
+    transition: color 0.25s ease;
+}
+
+.gov-sidebar div:hover {
+    background: #273449;
+    border-color: #2563eb;
+}
+
+.gov-sidebar div.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-color: #3b82f6;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.gov-sidebar div.active::before {
+    color: #22c55e;
+}
+
+.gov-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.gov-sidebar::-webkit-scrollbar-thumb {
+    background: #374151;
+    border-radius: 10px;
+}
+
+
+.gov-main {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+.card {
+    background: #161a20;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.chart-box {
+    position: relative;
+    height: 320px;
+}
+
+select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 10px;
+}
+
+th {
+    background: #1f2937;
+}
+
+.low { color: #22c55e; font-weight: 600; }
+.medium { color: #eab308; font-weight: 600; }
+.high { color: #ef4444; font-weight: 600; }
+
+/* ✅ FORCE DISTRICTS TO BE VERTICAL (ONE BELOW ANOTHER) */
+#sidebarDistricts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Optional – ensure full-width clickable rows */
+#sidebarDistricts > div {
+    width: 100%;
+}
+
+/* ✅ Remove dot ONLY from the container, keep dots for districts */
+#sidebarDistricts::before {
+    display: none;
+}
+
+/* ===== Top Bar with Logout ===== */
+.gov-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.gov-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #e5e7eb;
+}
+
+.logout-btn {
+    padding: 8px 14px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    transform: translateY(-1px);
+}
+
+/* ===== FIX ML RISK TABLE ALIGNMENT ===== */
+table {
+    table-layout: fixed;
+}
+
+th, td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+td:first-child,
+th:first-child {
+    text-align: left;   /* District name left aligned */
+}
+
+td:nth-child(2),
+th:nth-child(2) {
+    text-align: center; /* Risk centered */
+    font-weight: 700;
+}
+
+td:nth-child(3),
+th:nth-child(3) {
+    text-align: left;   /* Reason readable */
+}
+
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.toast div {
+    background: #065f46;
+    color: #ecfdf5;
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="gov-sidebar">
+    <h3>📍 Districts</h3>
+
+    <!-- 🔍 District Search -->
+    <input
+        type="text"
+        id="districtSearch"
+        placeholder="Search district..."
+        style="
+            width:100%;
+            padding:8px 10px;
+            border-radius:6px;
+            border:none;
+            margin-bottom:10px;
+            background:#1f2937;
+            color:#e5e7eb;
+            outline:none;
+        "
+    />
+
+    <!-- ☑️ Select All -->
+    <label style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+        margin-bottom:10px;
+        font-size:13px;
+        color:#d1d5db;
+    ">
+        <input type="checkbox" id="selectAllDistricts">
+        Select all districts
+    </label>
+
+    <div id="sidebarDistricts"></div>
+
+
+    <button onclick="loadAnalytics()" style="
+        width:100%;
+        margin-top:10px;
+        padding:8px;
+        background:#2563eb;
+        color:white;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        font-weight:600;">
+        📊 Compare Selected Districts
+    </button>
+</div>
+
+<div class="gov-main">
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="toast">
+      {% for message in messages %}
+        <div>{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+    <div class="gov-topbar">
+    <div class="gov-title">
+        🏛 Government District Analytics
+    </div>
+
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+        🚪 Logout
+    </a>
+</div>
+
+
+<!--<h2>🏛 Government District Analytics</h2>-->
+
+<label>Select Graph Type</label><br>
+<select id="chartType">
+    <option value="bar">Bar Chart</option>
+    <option value="line">Line Chart</option>
+    <option value="pie">Pie Chart</option>
+</select>
+
+<div class="card">
+    <div class="chart-box">
+        <canvas id="chartCanvas"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <h3>🤖 ML Risk Prediction</h3>
+    <p style="
+    font-size:12px;
+    color:#9ca3af;
+    margin-bottom:12px;
+">
+    Select one or more districts to compare
+</p>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>District</th>
+                <th>Risk</th>
+                <th>Reason</th>
+            </tr>
+        </thead>
+        <tbody id="riskTable"></tbody>
+    </table>
+
+    <div class="chart-box">
+        <canvas id="riskChart"></canvas>
+    </div>
+</div>
+
+</div>
+
+<script>
+let mainChart = null;
+let riskChart = null;
+let selectedDistricts = [];
+
+const chartCanvas = document.getElementById("chartCanvas");
+const riskCanvas = document.getElementById("riskChart");
+const chartType = document.getElementById("chartType");
+
+/* ✅ COLOR PALETTE (MOVED TO CORRECT PLACE) */
+const colors = [
+    "#22c55e",
+    "#60a5fa",
+    "#eab308",
+    "#ef4444",
+    "#a855f7",
+    "#14b8a6",
+    "#f97316",
+    "#ec4899"
+];
+
+/* Load districts */
+fetch("{{ url_for('get_karnataka_districts') }}")
+.then(r => r.json())
+.then(districts => {
+    const side = document.getElementById("sidebarDistricts");
+
+    districts.forEach(d => {
+        const div = document.createElement("div");
+        div.textContent = d;
+
+        div.onclick = () => {
+            div.classList.toggle("active");
+
+            if (selectedDistricts.includes(d)) {
+                selectedDistricts = selectedDistricts.filter(x => x !== d);
+            } else {
+                selectedDistricts.push(d);
+            }
+        };
+
+        side.appendChild(div);
+    });
+});
+
+/* Reload when chart type changes */
+chartType.addEventListener("change", loadAnalytics);
+
+function loadAnalytics() {
+    if (selectedDistricts.length === 0) return;
+
+    fetch("/gov/district/risk")
+    .then(r => r.json())
+    .then(data => {
+
+        const filtered = data.filter(d =>
+            selectedDistricts.some(
+                s => s.toLowerCase() === d.district.toLowerCase()
+            )
+        );
+
+        if (filtered.length === 0) return;
+
+        const labels = filtered.map(d => d.district);
+        const scores = filtered.map(d => Number(d.score));
+
+        if (mainChart) mainChart.destroy();
+
+        mainChart = new Chart(chartCanvas, {
+            type: chartType.value,
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Average Hygiene Score (0–100)",
+                    data: scores,
+                    backgroundColor: scores.map((_, i) => colors[i % colors.length]),
+                    borderColor: scores.map((_, i) => colors[i % colors.length]),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: chartType.value === "pie" ? {} : {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+
+        renderRisk(filtered);
+    });
+}
+
+function renderRisk(data) {
+    const tbody = document.getElementById("riskTable");
+    tbody.innerHTML = "";
+
+    let low = 0, mid = 0, high = 0;
+
+    data.forEach(d => {
+        let risk = d.risk;
+        let cls = risk.toLowerCase();
+        let reason = "";
+
+if (d.risk === "Low") {
+    reason = "High compliance history";
+    low++;
+} else if (d.risk === "Medium") {
+    reason = "Moderate hygiene deviations";
+    mid++;
+} else {
+    reason = "Repeated hygiene violations";
+    high++;
+}
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${d.district}</td>
+                <td class="${cls}">${risk}</td>
+                <td>${reason}</td>
+            </tr>
+        `;
+    });
+
+    if (riskChart) riskChart.destroy();
+
+    riskChart = new Chart(riskCanvas, {
+        type: "doughnut",
+        data: {
+            labels: ["Low","Medium","High"],
+            datasets: [{
+                data: [low, mid, high],
+                backgroundColor: ["#22c55e","#eab308","#ef4444"]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+/* 🔍 District Search */
+document.getElementById("districtSearch").addEventListener("input", function () {
+    const query = this.value.toLowerCase();
+
+    document.querySelectorAll("#sidebarDistricts div").forEach(div => {
+        div.style.display = div.textContent.toLowerCase().includes(query)
+            ? "flex"
+            : "none";
+    });
+});
+
+/* ☑️ Select All Districts */
+document.getElementById("selectAllDistricts").addEventListener("change", function () {
+    const checked = this.checked;
+    selectedDistricts = [];
+
+    document.querySelectorAll("#sidebarDistricts div").forEach(div => {
+        div.classList.toggle("active", checked);
+        if (checked) selectedDistricts.push(div.textContent);
+    });
+});
+
+</script>
+
+</body>   
+</html>

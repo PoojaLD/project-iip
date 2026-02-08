@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Government Analytics | Inspection Insight Portal</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            margin-left: 240px;
+            padding: 110px 40px;
+            max-width: 1200px;
+        }
+
+        .header {
+            background: #0b4f8a;
+            color: white;
+            padding: 18px 25px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            margin: 0;
+            color: #0b4f8a;
+            font-size: 18px;
+        }
+
+        .stat-box p {
+            font-size: 26px;
+            font-weight: bold;
+            margin: 10px 0 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            margin-top: 0;
+            color: #0b4f8a;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>AI-Powered Government Analytics Dashboard</h2>
+        <p>Department of Health & Family Welfare – Karnataka</p>
+    </div>
+
+    <!-- KPI STATS -->
+    <div class="stats">
+        <div class="stat-box">
+            <h3>Total Inspections</h3>
+            <p>{{ total }}</p>
+        </div>
+
+        <div class="stat-box">
+            <h3>High Risk</h3>
+            <p>{{ high_count }}</p>
+        </div>
+
+        <div class="stat-box">
+            <h3>Medium Risk</h3>
+            <p>{{ medium_count }}</p>
+        </div>
+
+        <div class="stat-box">
+            <h3>Low Risk</h3>
+            <p>{{ low_count }}</p>
+        </div>
+    </div>
+
+    <!-- RISK DISTRIBUTION -->
+    <div class="card">
+        <h3>AI Risk Classification Distribution</h3>
+        <p class="note">
+            Distribution generated using AI-assisted risk scoring model
+            trained on historical inspection data.
+        </p>
+        <canvas id="riskChart"></canvas>
+    </div>
+
+    <!-- DISTRICT ANALYTICS -->
+    <div class="card">
+        <h3>District-wise Inspection Volume</h3>
+        <p class="note">
+            Shows inspection concentration across districts for policy planning.
+        </p>
+        <canvas id="districtChart"></canvas>
+    </div>
+
+</div>
+
+<!-- SAFE DATA TRANSFER -->
+<script id="risk-data" type="application/json">
+{{ risk_counts | tojson }}
+</script>
+
+<script id="district-data" type="application/json">
+{{ district_data | tojson }}
+</script>
+
+<script>
+    const riskRaw = JSON.parse(
+        document.getElementById("risk-data").textContent || "[]"
+    );
+
+    const districtRaw = JSON.parse(
+        document.getElementById("district-data").textContent || "[]"
+    );
+
+    // Normalize risk data (prevents missing label bugs)
+    const riskMap = { High: 0, Medium: 0, Low: 0 };
+    riskRaw.forEach(r => riskMap[r.risk_level] = r.count);
+
+    // RISK PIE CHART
+    new Chart(document.getElementById("riskChart"), {
+        type: "pie",
+        data: {
+            labels: ["High", "Medium", "Low"],
+            datasets: [{
+                data: [
+                    riskMap.High,
+                    riskMap.Medium,
+                    riskMap.Low
+                ],
+                backgroundColor: [
+                    "#dc3545",
+                    "#ffc107",
+                    "#28a745"
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    // DISTRICT BAR CHART
+    new Chart(document.getElementById("districtChart"), {
+        type: "bar",
+        data: {
+            labels: districtRaw.map(d => d.district),
+            datasets: [{
+                label: "Total Inspections",
+                data: districtRaw.map(d => d.count),
+                backgroundColor: "#0b4f8a"
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
